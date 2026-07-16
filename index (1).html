@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incredible India Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-navy:#12172B;
+    --ink-navy-2:#1B2140;
+    --paper:#F6EEDD;
+    --paper-dim:#EAE0C8;
+    --gold:#D4A24C;
+    --gold-bright:#E8B95E;
+    --teal:#1F8A82;
+    --teal-dark:#124F4A;
+    --coral:#C24A34;
+    --ink-text:#2B2416;
+    --shadow: 0 18px 40px rgba(10,12,26,0.35);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background: var(--ink-navy);
+    color: var(--paper);
+    min-height:100vh;
+  }
+  .bg-wrap{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(212,162,76,0.08), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(31,138,130,0.10), transparent 45%),
+      var(--ink-navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+
+  /* ================= AUTH CARD ================= */
+  .passport{
+    width:100%;
+    max-width:440px;
+    background: linear-gradient(160deg, var(--ink-navy-2), var(--ink-navy));
+    border:1px solid rgba(212,162,76,0.35);
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    padding:36px 36px 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .passport::before{
+    content:"";
+    position:absolute; inset:10px;
+    border:1px solid rgba(212,162,76,0.25);
+    border-radius:8px;
+    pointer-events:none;
+  }
+  .passport-emblem{
+    width:60px;height:60px;
+    margin:0 auto 12px;
+    border:2px solid var(--gold);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;
+    font-size:24px;
+    color:var(--gold-bright);
+  }
+  .passport h1{
+    font-family:'Playfair Display',serif;
+    text-align:center;
+    font-size:26px;
+    margin:0 0 2px;
+    color:var(--paper);
+  }
+  .passport .sub{
+    text-align:center;
+    font-size:11.5px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:24px;
+  }
+  .tab-switch{
+    display:flex;
+    background: rgba(246,238,221,0.06);
+    border:1px solid rgba(212,162,76,0.35);
+    border-radius:8px;
+    padding:4px;
+    margin-bottom:22px;
+  }
+  .tab-switch button{
+    flex:1;
+    padding:9px;
+    border:none;
+    background:transparent;
+    color: rgba(246,238,221,0.6);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .tab-switch button.active{
+    background: var(--gold);
+    color:#241B08;
+  }
+  .field{margin-bottom:15px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:11px 13px;
+    background: rgba(246,238,221,0.06);
+    border:1px solid rgba(212,162,76,0.4);
+    border-radius:6px;
+    color:var(--paper);
+    font-size:14.5px;
+    font-family:'Inter',sans-serif;
+    outline:none;
+  }
+  .field select option{ color:#000; }
+  .field input::placeholder{color:rgba(246,238,221,0.35);}
+  .field input:focus, .field select:focus{border-color:var(--gold-bright); background:rgba(246,238,221,0.1);}
+  .auth-btn{
+    width:100%;
+    padding:13px;
+    margin-top:6px;
+    background: linear-gradient(120deg, var(--gold), var(--gold-bright));
+    border:none;
+    border-radius:6px;
+    color:#241B08;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+  }
+  .auth-btn:active{transform:scale(0.98);}
+  .auth-note{
+    text-align:center;
+    font-size:12px;
+    color:rgba(246,238,221,0.45);
+    margin-top:16px;
+    line-height:1.5;
+  }
+  .auth-msg{
+    font-size:12.5px;
+    text-align:center;
+    margin-top:10px;
+    min-height:16px;
+    line-height:1.5;
+  }
+  .auth-msg.error{color:#E88A7A;}
+  .auth-msg.info{color:#8FD6C9;}
+  .auth-msg.pending{color:var(--gold-bright);}
+  .hidden{display:none !important;}
+
+  /* ================= APP SHELL ================= */
+  #app{ display:none; width:100%; max-width:1180px; }
+  .app-shell{
+    background: var(--paper);
+    color: var(--ink-text);
+    border-radius:16px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  header.top{
+    background: var(--ink-navy);
+    color: var(--paper);
+    padding:22px 30px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  header.top .brand{display:flex; align-items:center; gap:12px;}
+  header.top .brand .mark{
+    width:38px;height:38px;border:2px solid var(--gold);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;color:var(--gold-bright);font-size:17px;
+  }
+  header.top h1{font-family:'Playfair Display',serif; font-size:21px; margin:0;}
+  header.top .tagline{font-size:11.5px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+  header.top .who{font-size:12px;color:rgba(246,238,221,0.6); margin-top:2px;}
+  header.top .logout{
+    background:transparent;
+    border:1px solid rgba(246,238,221,0.4);
+    color:var(--paper);
+    padding:8px 16px;
+    border-radius:20px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  header.top .logout:hover{border-color:var(--gold-bright); color:var(--gold-bright);}
+
+  .select-bar{
+    background: var(--paper-dim);
+    border-bottom:1px dashed #c9bb96;
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    gap:22px;
+    flex-wrap:wrap;
+  }
+  .select-group{display:flex; align-items:center; gap:12px;}
+  .select-bar label{
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:#8a7c53; white-space:nowrap;
+  }
+  .select-bar select{
+    min-width:220px;
+    max-width:320px;
+    padding:11px 14px;
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--ink-navy);
+    background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%23124F4A" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 14px center;
+    border:1px solid #c9bb96;
+    border-radius:8px;
+    cursor:pointer;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+  .select-bar select:disabled{opacity:0.5; cursor:not-allowed;}
+  .select-bar select:focus{outline:none; border-color:var(--teal);}
+
+  .content{padding:28px 32px 40px; min-height:200px;}
+  .empty-hint{
+    text-align:center; color:#9a8d63; font-size:14px; padding:60px 20px;
+    font-family:'Cormorant Garamond',serif; font-style:italic; font-size:19px;
+  }
+
+  /* ---- state overview (image + description) ---- */
+  .state-overview{
+    display:flex; gap:20px; align-items:stretch;
+    background:#fff; border:1px solid #e4d9ba; border-radius:12px;
+    box-shadow:0 4px 14px rgba(43,36,22,0.08);
+    overflow:hidden; margin-bottom:26px;
+  }
+  .state-overview .ov-img-wrap{
+    width:260px; min-width:200px; background:#ddd3b3; position:relative; overflow:hidden;
+  }
+  .state-overview .ov-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .state-overview .ov-body{padding:18px 22px; display:flex; flex-direction:column; justify-content:center;}
+  .state-overview .ov-body h3{
+    font-family:'Playfair Display',serif; font-size:20px; margin:0 0 8px; color:var(--ink-navy);
+  }
+  .state-overview .ov-body p{margin:0 0 8px; font-size:13.5px; line-height:1.6; color:#4a4230;}
+  .state-overview .ov-body a{font-size:11.5px; color:var(--teal-dark); text-decoration:none; border-bottom:1px dotted var(--teal-dark);}
+  @media (max-width:560px){
+    .state-overview{flex-direction:column;}
+    .state-overview .ov-img-wrap{width:100%; height:170px;}
+  }
+
+  .state-heading{
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    border-bottom:2px solid var(--gold);
+    padding-bottom:12px;
+    margin-bottom:22px;
+  }
+  .state-heading h2{
+    font-family:'Playfair Display',serif;
+    font-size:28px; margin:0; color: var(--ink-navy);
+  }
+  .state-heading .region-tag{
+    background: var(--coral); color:#fff; font-size:11px;
+    letter-spacing:1px; text-transform:uppercase; padding:4px 10px; border-radius:20px;
+  }
+  .state-heading .city-line{
+    font-size:14px; color:#6b5f40; font-style:italic; font-family:'Cormorant Garamond',serif;
+  }
+  h3.section-title{
+    font-family:'Playfair Display',serif; font-size:17px; color: var(--teal-dark);
+    display:flex;align-items:center;gap:8px; margin: 26px 0 14px;
+  }
+  h3.section-title .stamp-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);}
+  h3.section-title.food .stamp-dot{background:var(--coral);}
+  .card-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap:18px;
+  }
+  .place-card, .food-card{
+    background:#fff; border-radius:12px; overflow:hidden;
+    border:1px solid #e4d9ba; box-shadow:0 4px 14px rgba(43,36,22,0.08);
+    display:flex; flex-direction:column;
+  }
+  .place-card .img-wrap{
+    width:100%; height:170px; background:#ddd3b3; position:relative; overflow:hidden;
+  }
+  .place-card img{width:100%;height:100%;object-fit:cover;display:block;}
+  .img-fallback{
+    position:absolute; inset:0; display:flex;align-items:center;justify-content:center;
+    color:#8a7c53; font-size:12px; text-align:center; padding:10px; font-style:italic;
+  }
+  .card-body{padding:14px 16px 16px;}
+  .card-body h4{margin:0 0 6px; font-family:'Playfair Display',serif; font-size:16px; color:var(--ink-navy);}
+  .card-body p{margin:0; font-size:13px; line-height:1.55; color:#4a4230;}
+  .card-body .wiki-link{
+    display:inline-block; margin-top:8px; font-size:11.5px; color:var(--teal-dark);
+    text-decoration:none; border-bottom:1px dotted var(--teal-dark);
+  }
+  .food-badge{
+    position:absolute; top:10px; left:10px; background: var(--coral); color:#fff;
+    font-size:10.5px; letter-spacing:1px; text-transform:uppercase; padding:3px 9px; border-radius:20px;
+  }
+  .skeleton{
+    animation: pulse 1.3s ease-in-out infinite;
+    background: linear-gradient(90deg,#e6dcc0,#f2ead4,#e6dcc0); background-size:200% 100%;
+  }
+  @keyframes pulse{0%{background-position:0% 0;} 100%{background-position:-200% 0;}}
+  footer.app-footer{text-align:center; font-size:11.5px; color:#9a8d63; padding:14px; background:var(--paper-dim);}
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+
+  <!-- ===================== AUTH ===================== -->
+  <div class="passport" id="authScreen">
+    <div class="passport-emblem">भा</div>
+    <h1>Incredible India Explorer</h1>
+    <div class="sub">Discover states, sights and flavors</div>
+
+    <div class="tab-switch">
+      <button type="button" id="tabSignin" class="active">Sign in</button>
+      <button type="button" id="tabSignup">Sign up</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="signinForm">
+      <div class="field">
+        <label for="siEmail">Email</label>
+        <input id="siEmail" type="text" placeholder="you@example.com" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="siPass">Password</label>
+        <input id="siPass" type="password" placeholder="Your password" autocomplete="off" />
+      </div>
+      <button type="button" id="signinSubmitBtn" class="auth-btn">Sign in →</button>
+      <div class="auth-msg" id="signinMsg"></div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="signupForm" class="hidden">
+      <div class="field">
+        <label for="suName">Full name</label>
+        <input id="suName" type="text" placeholder="e.g. Aditi Rao" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="suEmail">Email</label>
+        <input id="suEmail" type="text" placeholder="you@example.com" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="suPass">Password</label>
+        <input id="suPass" type="password" placeholder="Create a password" autocomplete="off" />
+      </div>
+      <button type="button" id="signupSubmitBtn" class="auth-btn">Create account →</button>
+      <div class="auth-msg" id="signupMsg"></div>
+    </div>
+
+    <div class="auth-note" id="authNote">
+      Create an account and sign in right away — no approval needed.
+    </div>
+  </div>
+
+  <!-- ===================== APP ===================== -->
+  <div id="app">
+    <div class="app-shell">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">भा</div>
+          <div>
+            <h1>Incredible India Explorer</h1>
+            <div class="tagline">Every state, its cities, sights and signature dish</div>
+            <div class="who" id="whoLine"></div>
+          </div>
+        </div>
+        <button class="logout" id="logoutBtn">Log out</button>
+      </header>
+
+      <div class="select-bar">
+        <div class="select-group">
+          <label for="stateSelect">State / UT</label>
+          <select id="stateSelect"></select>
+        </div>
+        <div class="select-group">
+          <label for="citySelect">City</label>
+          <select id="citySelect" disabled><option>Select a state first</option></select>
+        </div>
+      </div>
+
+      <main class="content" id="content">
+        <div class="empty-hint">Pick a state, then a city, to see its top sights and signature dish.</div>
+      </main>
+      <footer class="app-footer">Images and descriptions are fetched live from Wikipedia for each state, place and dish shown.</footer>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =================================================================
+// DATA: every state / UT -> multiple cities -> 2 places + 1 food.
+// wikiTitle values map to English Wikipedia article titles so the
+// app can pull a real photo + short description for each at runtime.
+// =================================================================
+const REGIONS = {
+  north: "North India", south: "South India", east: "East India",
+  west: "West India", central: "Central India", northeast: "Northeast India"
+};
+
+const STATES = [
+  { name:"Andhra Pradesh", region:"south", cities:[
+    { name:"Visakhapatnam", places:[{title:"Araku Valley", wikiTitle:"Araku Valley"},{title:"Borra Caves", wikiTitle:"Borra Caves"}], food:{title:"Pesarattu", wikiTitle:"Pesarattu"} },
+    { name:"Tirupati", places:[{title:"Tirumala Venkateswara Temple", wikiTitle:"Tirumala Venkateswara Temple"},{title:"Sri Venkateswara National Park", wikiTitle:"Sri Venkateswara National Park"}], food:{title:"Pulihora", wikiTitle:"Puliyodarai"} }
+  ]},
+  { name:"Arunachal Pradesh", region:"northeast", cities:[
+    { name:"Itanagar", places:[{title:"Ita Fort", wikiTitle:"Ita Fort"},{title:"Ziro Valley", wikiTitle:"Ziro Valley"}], food:{title:"Thukpa", wikiTitle:"Thukpa"} },
+    { name:"Tawang", places:[{title:"Tawang Monastery", wikiTitle:"Tawang Monastery"},{title:"Sela Pass", wikiTitle:"Sela Pass"}], food:{title:"Momos", wikiTitle:"Momo (food)"} }
+  ]},
+  { name:"Assam", region:"northeast", cities:[
+    { name:"Guwahati", places:[{title:"Kamakhya Temple", wikiTitle:"Kamakhya Temple"},{title:"Kaziranga National Park", wikiTitle:"Kaziranga National Park"}], food:{title:"Pitha", wikiTitle:"Pitha"} },
+    { name:"Jorhat", places:[{title:"Majuli", wikiTitle:"Majuli"},{title:"Sivasagar", wikiTitle:"Sivasagar"}], food:{title:"Khar (dish)", wikiTitle:"Khar (food)"} }
+  ]},
+  { name:"Bihar", region:"east", cities:[
+    { name:"Patna", places:[{title:"Mahabodhi Temple", wikiTitle:"Mahabodhi Temple"},{title:"Nalanda", wikiTitle:"Nalanda"}], food:{title:"Litti Chokha", wikiTitle:"Litti chokha"} },
+    { name:"Gaya", places:[{title:"Vishnupad Temple", wikiTitle:"Vishnupad Temple"},{title:"Barabar Caves", wikiTitle:"Barabar Caves"}], food:{title:"Sattu", wikiTitle:"Sattu"} }
+  ]},
+  { name:"Chhattisgarh", region:"central", cities:[
+    { name:"Raipur", places:[{title:"Chitrakote Falls", wikiTitle:"Chitrakote Falls"},{title:"Bhoramdeo Temple", wikiTitle:"Bhoramdeo Temple"}], food:{title:"Chhattisgarhi Cuisine", wikiTitle:"Chhattisgarhi cuisine"} },
+    { name:"Jagdalpur", places:[{title:"Kanger Valley National Park", wikiTitle:"Kanger Valley National Park"},{title:"Tirathgarh Falls", wikiTitle:"Tirathgarh Falls"}], food:{title:"Chhattisgarhi Cuisine", wikiTitle:"Chhattisgarhi cuisine"} }
+  ]},
+  { name:"Goa", region:"west", cities:[
+    { name:"Panaji", places:[{title:"Basilica of Bom Jesus", wikiTitle:"Basilica of Bom Jesus"},{title:"Baga Beach", wikiTitle:"Baga Beach"}], food:{title:"Goan Cuisine (Fish Curry Rice)", wikiTitle:"Goan cuisine"} },
+    { name:"Margao", places:[{title:"Colva Beach", wikiTitle:"Colva"},{title:"Shantadurga Temple", wikiTitle:"Shantadurga Temple"}], food:{title:"Bebinca", wikiTitle:"Bebinca"} }
+  ]},
+  { name:"Gujarat", region:"west", cities:[
+    { name:"Ahmedabad", places:[{title:"Sabarmati Ashram", wikiTitle:"Sabarmati Ashram"},{title:"Rani ki Vav", wikiTitle:"Rani ki Vav"}], food:{title:"Dhokla", wikiTitle:"Dhokla"} },
+    { name:"Dwarka", places:[{title:"Dwarkadhish Temple", wikiTitle:"Dwarkadhish Temple"},{title:"Somnath Temple", wikiTitle:"Somnath Temple"}], food:{title:"Thepla", wikiTitle:"Thepla"} }
+  ]},
+  { name:"Haryana", region:"north", cities:[
+    { name:"Kurukshetra", places:[{title:"Brahma Sarovar", wikiTitle:"Brahma Sarovar"},{title:"Sultanpur National Park", wikiTitle:"Sultanpur National Park"}], food:{title:"Haryanvi Cuisine", wikiTitle:"Haryanvi cuisine"} },
+    { name:"Panchkula", places:[{title:"Morni Hills", wikiTitle:"Morni Hills"},{title:"Kalesar National Park", wikiTitle:"Kalesar National Park"}], food:{title:"Haryanvi Cuisine", wikiTitle:"Haryanvi cuisine"} }
+  ]},
+  { name:"Himachal Pradesh", region:"north", cities:[
+    { name:"Shimla", places:[{title:"The Ridge, Shimla", wikiTitle:"The Ridge, Shimla"},{title:"Rohtang Pass", wikiTitle:"Rohtang Pass"}], food:{title:"Himachali Cuisine (Dham)", wikiTitle:"Himachali cuisine"} },
+    { name:"Manali", places:[{title:"Solang Valley", wikiTitle:"Solang Valley"},{title:"Hidimba Devi Temple", wikiTitle:"Hidimba Devi Temple"}], food:{title:"Siddu", wikiTitle:"Siddu"} }
+  ]},
+  { name:"Jharkhand", region:"east", cities:[
+    { name:"Ranchi", places:[{title:"Hundru Falls", wikiTitle:"Hundru Falls"},{title:"Baidyanath Temple", wikiTitle:"Baidyanath Temple"}], food:{title:"Dhuska", wikiTitle:"Dhuska"} },
+    { name:"Jamshedpur", places:[{title:"Dimna Lake", wikiTitle:"Dimna Lake"},{title:"Jubilee Park", wikiTitle:"Jubilee Park, Jamshedpur"}], food:{title:"Dhuska", wikiTitle:"Dhuska"} }
+  ]},
+  { name:"Karnataka", region:"south", cities:[
+    { name:"Mysuru", places:[{title:"Mysore Palace", wikiTitle:"Mysore Palace"},{title:"Hampi", wikiTitle:"Hampi"}], food:{title:"Mysore Masala Dosa", wikiTitle:"Masala dosa"} },
+    { name:"Bengaluru", places:[{title:"Lalbagh", wikiTitle:"Lalbagh"},{title:"Bangalore Palace", wikiTitle:"Bangalore Palace"}], food:{title:"Bisi Bele Bath", wikiTitle:"Bisi bele bath"} }
+  ]},
+  { name:"Kerala", region:"south", cities:[
+    { name:"Kochi", places:[{title:"Alleppey Backwaters", wikiTitle:"Alappuzha"},{title:"Munnar", wikiTitle:"Munnar"}], food:{title:"Sadya", wikiTitle:"Sadya"} },
+    { name:"Thiruvananthapuram", places:[{title:"Padmanabhaswamy Temple", wikiTitle:"Padmanabhaswamy Temple"},{title:"Kovalam", wikiTitle:"Kovalam"}], food:{title:"Puttu", wikiTitle:"Puttu"} }
+  ]},
+  { name:"Madhya Pradesh", region:"central", cities:[
+    { name:"Khajuraho", places:[{title:"Khajuraho Temples", wikiTitle:"Khajuraho Group of Monuments"},{title:"Sanchi Stupa", wikiTitle:"Sanchi"}], food:{title:"Poha (Indori style)", wikiTitle:"Poha (food)"} },
+    { name:"Indore", places:[{title:"Rajwada", wikiTitle:"Rajwada"},{title:"Lal Bagh Palace", wikiTitle:"Lal Bagh Palace, Indore"}], food:{title:"Sabudana Khichdi", wikiTitle:"Sabudana khichdi"} }
+  ]},
+  { name:"Maharashtra", region:"west", cities:[
+    { name:"Mumbai", places:[{title:"Gateway of India", wikiTitle:"Gateway of India"},{title:"Ajanta Caves", wikiTitle:"Ajanta Caves"}], food:{title:"Vada Pav", wikiTitle:"Vada pav"} },
+    { name:"Pune", places:[{title:"Shaniwar Wada", wikiTitle:"Shaniwar Wada"},{title:"Aga Khan Palace", wikiTitle:"Aga Khan Palace"}], food:{title:"Misal Pav", wikiTitle:"Misal pav"} }
+  ]},
+  { name:"Manipur", region:"northeast", cities:[
+    { name:"Imphal", places:[{title:"Loktak Lake", wikiTitle:"Loktak Lake"},{title:"Kangla Fort", wikiTitle:"Kangla Fort"}], food:{title:"Manipuri Cuisine", wikiTitle:"Manipuri cuisine"} },
+    { name:"Moirang", places:[{title:"INA Memorial Complex", wikiTitle:"INA Memorial Complex, Moirang"},{title:"Sendra Island", wikiTitle:"Sendra Island"}], food:{title:"Manipuri Cuisine", wikiTitle:"Manipuri cuisine"} }
+  ]},
+  { name:"Meghalaya", region:"northeast", cities:[
+    { name:"Shillong", places:[{title:"Cherrapunji", wikiTitle:"Cherrapunji"},{title:"Living Root Bridges", wikiTitle:"Living root bridge"}], food:{title:"Jadoh", wikiTitle:"Jadoh"} },
+    { name:"Dawki", places:[{title:"Dawki River", wikiTitle:"Dawki"},{title:"Mawlynnong", wikiTitle:"Mawlynnong"}], food:{title:"Jadoh", wikiTitle:"Jadoh"} }
+  ]},
+  { name:"Mizoram", region:"northeast", cities:[
+    { name:"Aizawl", places:[{title:"Reiek", wikiTitle:"Reiek"},{title:"Vantawng Falls", wikiTitle:"Vantawng Falls"}], food:{title:"Mizo Cuisine", wikiTitle:"Mizo cuisine"} },
+    { name:"Champhai", places:[{title:"Murlen National Park", wikiTitle:"Murlen National Park"},{title:"Rih Dil", wikiTitle:"Rih Dil"}], food:{title:"Mizo Cuisine", wikiTitle:"Mizo cuisine"} }
+  ]},
+  { name:"Nagaland", region:"northeast", cities:[
+    { name:"Kohima", places:[{title:"Kohima War Cemetery", wikiTitle:"Kohima War Cemetery"},{title:"Dzükou Valley", wikiTitle:"Dzükou Valley"}], food:{title:"Naga Cuisine", wikiTitle:"Naga cuisine"} },
+    { name:"Mokokchung", places:[{title:"Mount Tiyi", wikiTitle:"Mount Tiyi"},{title:"Ungma Village", wikiTitle:"Ungma"}], food:{title:"Naga Cuisine", wikiTitle:"Naga cuisine"} }
+  ]},
+  { name:"Odisha", region:"east", cities:[
+    { name:"Puri", places:[{title:"Konark Sun Temple", wikiTitle:"Konark Sun Temple"},{title:"Jagannath Temple, Puri", wikiTitle:"Jagannath Temple, Puri"}], food:{title:"Chhena Poda", wikiTitle:"Chhena poda"} },
+    { name:"Bhubaneswar", places:[{title:"Lingaraj Temple", wikiTitle:"Lingaraj Temple"},{title:"Udayagiri and Khandagiri Caves", wikiTitle:"Udayagiri and Khandagiri Caves"}], food:{title:"Rasagola", wikiTitle:"Rasgulla"} }
+  ]},
+  { name:"Punjab", region:"north", cities:[
+    { name:"Amritsar", places:[{title:"Golden Temple", wikiTitle:"Golden Temple"},{title:"Wagah Border", wikiTitle:"Wagah border"}], food:{title:"Sarson da Saag", wikiTitle:"Sarson da saag"} },
+    { name:"Chandigarh", places:[{title:"Rock Garden", wikiTitle:"Nek Chand Rock Garden"},{title:"Sukhna Lake", wikiTitle:"Sukhna Lake"}], food:{title:"Amritsari Kulcha", wikiTitle:"Kulcha"} }
+  ]},
+  { name:"Rajasthan", region:"north", cities:[
+    { name:"Jaipur", places:[{title:"Hawa Mahal", wikiTitle:"Hawa Mahal"},{title:"Amber Fort", wikiTitle:"Amber Fort"}], food:{title:"Dal Baati Churma", wikiTitle:"Dal baati"} },
+    { name:"Udaipur", places:[{title:"City Palace, Udaipur", wikiTitle:"City Palace, Udaipur"},{title:"Lake Pichola", wikiTitle:"Lake Pichola"}], food:{title:"Laal Maas", wikiTitle:"Laal maas"} }
+  ]},
+  { name:"Sikkim", region:"northeast", cities:[
+    { name:"Gangtok", places:[{title:"Tsomgo Lake", wikiTitle:"Tsomgo Lake"},{title:"Rumtek Monastery", wikiTitle:"Rumtek Monastery"}], food:{title:"Momos", wikiTitle:"Momo (food)"} },
+    { name:"Pelling", places:[{title:"Pemayangtse Monastery", wikiTitle:"Pemayangtse Monastery"},{title:"Khecheopalri Lake", wikiTitle:"Khecheopalri Lake"}], food:{title:"Momos", wikiTitle:"Momo (food)"} }
+  ]},
+  { name:"Tamil Nadu", region:"south", cities:[
+    { name:"Madurai", places:[{title:"Meenakshi Amman Temple", wikiTitle:"Meenakshi Amman Temple"},{title:"Thirumalai Nayakkar Mahal", wikiTitle:"Thirumalai Nayakkar Mahal"}], food:{title:"Idli", wikiTitle:"Idli"} },
+    { name:"Chennai", places:[{title:"Marina Beach", wikiTitle:"Marina Beach"},{title:"Fort St. George", wikiTitle:"Fort St. George, India"}], food:{title:"Chettinad Cuisine", wikiTitle:"Chettinad cuisine"} }
+  ]},
+  { name:"Telangana", region:"south", cities:[
+    { name:"Hyderabad", places:[{title:"Charminar", wikiTitle:"Charminar"},{title:"Golconda Fort", wikiTitle:"Golconda"}], food:{title:"Hyderabadi Biryani", wikiTitle:"Hyderabadi biryani"} },
+    { name:"Warangal", places:[{title:"Thousand Pillar Temple", wikiTitle:"Thousand Pillar Temple"},{title:"Warangal Fort", wikiTitle:"Warangal Fort"}], food:{title:"Hyderabadi Biryani", wikiTitle:"Hyderabadi biryani"} }
+  ]},
+  { name:"Tripura", region:"northeast", cities:[
+    { name:"Agartala", places:[{title:"Ujjayanta Palace", wikiTitle:"Ujjayanta Palace"},{title:"Neermahal", wikiTitle:"Neermahal"}], food:{title:"Tripuri Cuisine", wikiTitle:"Tripuri cuisine"} },
+    { name:"Udaipur (Tripura)", places:[{title:"Tripura Sundari Temple", wikiTitle:"Tripura Sundari Temple"},{title:"Pilak", wikiTitle:"Pilak"}], food:{title:"Tripuri Cuisine", wikiTitle:"Tripuri cuisine"} }
+  ]},
+  { name:"Uttar Pradesh", region:"north", cities:[
+    { name:"Agra", places:[{title:"Taj Mahal", wikiTitle:"Taj Mahal"},{title:"Fatehpur Sikri", wikiTitle:"Fatehpur Sikri"}], food:{title:"Awadhi Cuisine (Kebabs)", wikiTitle:"Awadhi cuisine"} },
+    { name:"Varanasi", places:[{title:"Kashi Vishwanath Temple", wikiTitle:"Kashi Vishwanath Temple"},{title:"Dashashwamedh Ghat", wikiTitle:"Dashashwamedh Ghat"}], food:{title:"Kachori", wikiTitle:"Kachori"} }
+  ]},
+  { name:"Uttarakhand", region:"north", cities:[
+    { name:"Nainital", places:[{title:"Nainital", wikiTitle:"Nainital"},{title:"Rishikesh", wikiTitle:"Rishikesh"}], food:{title:"Garhwali Cuisine", wikiTitle:"Garhwali cuisine"} },
+    { name:"Haridwar", places:[{title:"Har Ki Pauri", wikiTitle:"Har Ki Pauri"},{title:"Mansa Devi Temple", wikiTitle:"Mansa Devi Temple, Haridwar"}], food:{title:"Garhwali Cuisine", wikiTitle:"Garhwali cuisine"} }
+  ]},
+  { name:"West Bengal", region:"east", cities:[
+    { name:"Kolkata", places:[{title:"Victoria Memorial", wikiTitle:"Victoria Memorial, Kolkata"},{title:"Howrah Bridge", wikiTitle:"Howrah Bridge"}], food:{title:"Rosogolla", wikiTitle:"Rosogolla"} },
+    { name:"Darjeeling", places:[{title:"Darjeeling Himalayan Railway", wikiTitle:"Darjeeling Himalayan Railway"},{title:"Tiger Hill", wikiTitle:"Tiger Hill"}], food:{title:"Thukpa", wikiTitle:"Thukpa"} }
+  ]},
+  { name:"Delhi (NCT)", region:"north", cities:[
+    { name:"New Delhi", places:[{title:"India Gate", wikiTitle:"India Gate"},{title:"Red Fort", wikiTitle:"Red Fort"}], food:{title:"Chaat", wikiTitle:"Chaat"} },
+    { name:"Old Delhi", places:[{title:"Jama Masjid", wikiTitle:"Jama Masjid, Delhi"},{title:"Chandni Chowk", wikiTitle:"Chandni Chowk"}], food:{title:"Paratha", wikiTitle:"Paratha"} }
+  ]},
+  { name:"Jammu & Kashmir", region:"north", cities:[
+    { name:"Srinagar", places:[{title:"Dal Lake", wikiTitle:"Dal Lake"},{title:"Gulmarg", wikiTitle:"Gulmarg"}], food:{title:"Rogan Josh", wikiTitle:"Rogan josh"} },
+    { name:"Jammu", places:[{title:"Vaishno Devi", wikiTitle:"Vaishno Devi"},{title:"Raghunath Temple", wikiTitle:"Raghunath Temple"}], food:{title:"Rogan Josh", wikiTitle:"Rogan josh"} }
+  ]},
+  { name:"Ladakh", region:"north", cities:[
+    { name:"Leh", places:[{title:"Pangong Lake", wikiTitle:"Pangong Tso"},{title:"Leh Palace", wikiTitle:"Leh Palace"}], food:{title:"Butter Tea", wikiTitle:"Butter tea"} },
+    { name:"Nubra Valley", places:[{title:"Diskit Monastery", wikiTitle:"Diskit Monastery"},{title:"Hunder Sand Dunes", wikiTitle:"Hunder"}], food:{title:"Butter Tea", wikiTitle:"Butter tea"} }
+  ]},
+];
+
+// =================================================================
+// AUTH / STORAGE  (no admin approval step — accounts are usable
+// immediately after sign up)
+// =================================================================
+const DB_KEY = "iie_users_v1";
+const SESSION_KEY = "iie_session_v1";
+
+// Some browsers/preview frames (private mode, sandboxed iframes, file://
+// origins) throw when localStorage is touched at all. Detect that once
+// and fall back to an in-memory store so the app still works — accounts
+// just won't survive a page reload in that fallback case.
+let storageOK = true;
+let memStore = {};
+(function testStorage(){
+  try{
+    const k = "__iie_test__";
+    localStorage.setItem(k, "1");
+    localStorage.removeItem(k);
+  }catch(e){ storageOK = false; }
+})();
+
+function storageGet(key){
+  if(!storageOK) return memStore[key];
+  try{ return localStorage.getItem(key); }catch(e){ storageOK = false; return memStore[key]; }
+}
+function storageSet(key, value){
+  if(!storageOK){ memStore[key] = value; return; }
+  try{ localStorage.setItem(key, value); }
+  catch(e){ storageOK = false; memStore[key] = value; }
+}
+function storageRemove(key){
+  if(!storageOK){ delete memStore[key]; return; }
+  try{ localStorage.removeItem(key); }
+  catch(e){ storageOK = false; delete memStore[key]; }
+}
+
+function loadUsers(){
+  try{ return JSON.parse(storageGet(DB_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveUsers(users){ storageSet(DB_KEY, JSON.stringify(users)); }
+function setSession(session){ storageSet(SESSION_KEY, JSON.stringify(session)); }
+function getSession(){ try{ return JSON.parse(storageGet(SESSION_KEY)); }catch(e){ return null; } }
+function clearSession(){ storageRemove(SESSION_KEY); }
+
+// ---- DOM refs ----
+const authScreen = document.getElementById('authScreen');
+const app = document.getElementById('app');
+const tabSignin = document.getElementById('tabSignin');
+const tabSignup = document.getElementById('tabSignup');
+const signinForm = document.getElementById('signinForm');
+const signupForm = document.getElementById('signupForm');
+const signinMsg = document.getElementById('signinMsg');
+const signupMsg = document.getElementById('signupMsg');
+
+function showTab(which){
+  const signin = which === 'signin';
+  tabSignin.classList.toggle('active', signin);
+  tabSignup.classList.toggle('active', !signin);
+  signinForm.classList.toggle('hidden', !signin);
+  signupForm.classList.toggle('hidden', signin);
+  signinMsg.textContent = ""; signupMsg.textContent = ""; signinMsg.className = "auth-msg"; signupMsg.className = "auth-msg";
+}
+tabSignin.addEventListener('click', () => showTab('signin'));
+tabSignup.addEventListener('click', () => showTab('signup'));
+
+if(!storageOK){
+  const authNote = document.getElementById('authNote');
+  authNote.textContent = "Heads up: this browser/preview is blocking persistent storage, so accounts made here will only last for this session (they'll be gone on reload). Everything still works — sign up and dive in.";
+}
+
+signupForm.addEventListener('submit', function(e){ e.preventDefault(); });
+signinForm.addEventListener('submit', function(e){ e.preventDefault(); });
+
+function doSignup(){
+  const name = document.getElementById('suName').value.trim();
+  const email = document.getElementById('suEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('suPass').value;
+  signupMsg.className = "auth-msg";
+  if(!name || !email || !pass){
+    signupMsg.textContent = "Fill in your name, email and password."; signupMsg.classList.add('error'); return;
+  }
+  try{
+    const users = loadUsers();
+    if(users[email]){
+      signupMsg.textContent = "An account with this email already exists — try signing in instead.";
+      signupMsg.classList.add('error'); return;
+    }
+    users[email] = { name, email, password: pass };
+    saveUsers(users);
+    document.getElementById('suName').value = "";
+    document.getElementById('suEmail').value = "";
+    document.getElementById('suPass').value = "";
+
+    const submitBtn = document.getElementById('signupSubmitBtn');
+    submitBtn.disabled = true;
+    signupMsg.textContent = "Welcome, " + name + "! Your account is ready — taking you in...";
+    signupMsg.classList.add('info');
+    setSession({ email });
+
+    // Give the person a moment to actually read the confirmation
+    // before the screen switches to the app.
+    setTimeout(() => {
+      submitBtn.disabled = false;
+      enterCustomer(users[email]);
+    }, 1100);
+  }catch(err){
+    signupMsg.textContent = "Something went wrong creating your account — please try again.";
+    signupMsg.classList.add('error');
+  }
+}
+
+function doSignin(){
+  const email = document.getElementById('siEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('siPass').value;
+  signinMsg.className = "auth-msg";
+  if(!email || !pass){
+    signinMsg.textContent = "Enter your email and password."; signinMsg.classList.add('error'); return;
+  }
+  try{
+    const users = loadUsers();
+    const u = users[email];
+    if(!u || u.password !== pass){
+      signinMsg.textContent = "No matching account, or the password is wrong."; signinMsg.classList.add('error'); return;
+    }
+    setSession({ email });
+    enterCustomer(u);
+  }catch(err){
+    signinMsg.textContent = "Something went wrong signing in — please try again.";
+    signinMsg.classList.add('error');
+  }
+}
+
+document.getElementById('signupSubmitBtn').addEventListener('click', doSignup);
+document.getElementById('signinSubmitBtn').addEventListener('click', doSignin);
+
+// Enter key submits from within either form's inputs
+['suName','suEmail','suPass'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter') doSignup(); });
+});
+['siEmail','siPass'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter') doSignin(); });
+});
+
+document.getElementById('logoutBtn').addEventListener('click', logoutAll);
+
+function logoutAll(){
+  clearSession();
+  app.style.display = "none";
+  authScreen.style.display = "block";
+  ['siEmail','siPass'].forEach(id => document.getElementById(id).value = "");
+  ['suName','suEmail','suPass'].forEach(id => document.getElementById(id).value = "");
+  showTab('signin');
+}
+
+function enterCustomer(u){
+  authScreen.style.display = "none";
+  app.style.display = "block";
+  document.getElementById('whoLine').textContent = "Signed in as " + u.name;
+}
+
+// resume session on load
+(function resumeSession(){
+  const s = getSession();
+  if(!s) return;
+  const users = loadUsers();
+  const u = users[s.email];
+  if(u){ enterCustomer(u); } else { clearSession(); }
+})();
+
+// =================================================================
+// STATE + CITY DROPDOWNS
+// =================================================================
+const stateSelect = document.getElementById('stateSelect');
+const citySelect = document.getElementById('citySelect');
+const content = document.getElementById('content');
+
+function renderStateDropdown(){
+  const sorted = [...STATES].sort((a,b)=>a.name.localeCompare(b.name));
+  stateSelect.innerHTML = `<option value="">Select a state</option>` +
+    sorted.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+}
+renderStateDropdown();
+
+stateSelect.addEventListener('change', () => {
+  const state = STATES.find(s => s.name === stateSelect.value);
+  if(!state){
+    citySelect.disabled = true;
+    citySelect.innerHTML = `<option>Select a state first</option>`;
+    content.innerHTML = `<div class="empty-hint">Pick a state, then a city, to see its top sights and signature dish.</div>`;
+    return;
+  }
+  citySelect.disabled = false;
+  citySelect.innerHTML = `<option value="">Select a city</option>` +
+    state.cities.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+  renderStateOverview(state);
+  stateSelect.blur();
+});
+
+citySelect.addEventListener('change', () => {
+  const state = STATES.find(s => s.name === stateSelect.value);
+  if(!state) return;
+  const city = state.cities.find(c => c.name === citySelect.value);
+  if(!city) return;
+  renderCity(state, city);
+  citySelect.blur();
+  document.querySelector('.select-bar').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+// =================================================================
+// WIKIPEDIA FETCH HELPERS (with search fallback for accuracy)
+// =================================================================
+const wikiCache = {};
+
+// Primary lookup: MediaWiki action API with an explicit title. This
+// endpoint reliably sends Access-Control-Allow-Origin: * (via origin=*),
+// which is what makes it work from any page origin, including a local
+// file:// page — unlike the REST summary endpoint, which can be flaky
+// with CORS depending on how the page was opened.
+async function wikiByExactTitle(title){
+  const url = "https://en.wikipedia.org/w/api.php?action=query&titles=" +
+    encodeURIComponent(title) +
+    "&prop=pageimages|extracts&exintro=true&explaintext=true&exchars=500" +
+    "&piprop=thumbnail&pithumbsize=640&redirects=1&format=json&origin=*";
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("lookup failed");
+  const data = await res.json();
+  const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+  if(!pages.length) throw new Error("no page");
+  const page = pages[0];
+  if(page.missing !== undefined) throw new Error("missing page");
+  return {
+    image: page.thumbnail ? page.thumbnail.source : null,
+    extract: page.extract || "",
+    pageUrl: "https://en.wikipedia.org/wiki/" + encodeURIComponent((page.title || title).replace(/ /g,"_"))
+  };
+}
+
+// Fallback: full-text search, used when the exact title doesn't resolve
+// or came back with no photo.
+async function wikiSearchFallback(query){
+  const url = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+    encodeURIComponent(query) + "&gsrlimit=4&prop=pageimages|extracts&exintro=true&explaintext=true&exchars=500&piprop=thumbnail&pithumbsize=640&format=json&origin=*";
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("search failed");
+  const data = await res.json();
+  const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+  if(!pages.length) throw new Error("no results");
+  pages.sort((a,b) => (b.thumbnail ? 1 : 0) - (a.thumbnail ? 1 : 0));
+  const best = pages.find(p => p.thumbnail) || pages[0];
+  return {
+    image: best.thumbnail ? best.thumbnail.source : null,
+    extract: best.extract || "",
+    pageUrl: "https://en.wikipedia.org/wiki/" + encodeURIComponent(best.title.replace(/ /g,"_"))
+  };
+}
+
+async function fetchWikiSummary(title){
+  if(wikiCache[title]) return wikiCache[title];
+  let result;
+  try{
+    result = await wikiByExactTitle(title);
+    if(!result.image){
+      try{ const better = await wikiSearchFallback(title); if(better.image) result = { ...result, image: better.image }; }catch(e2){}
+    }
+  }catch(err){
+    try{ result = await wikiSearchFallback(title); }
+    catch(err2){ result = { image:null, extract:"", pageUrl: "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g,"_")) }; }
+  }
+  wikiCache[title] = result;
+  return result;
+}
+
+function truncate(text, max){
+  if(!text) return "Description unavailable right now — the link below opens the full article.";
+  if(text.length <= max) return text;
+  return text.slice(0, max).replace(/\s+\S*$/, "") + "…";
+}
+
+// Guaranteed fallback visual (inline SVG, no network needed) so every
+// card always shows *something* even if Wikipedia has no usable photo.
+function escapeXml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function wrapSvgText(text, maxChars){
+  const words = text.split(" ");
+  const lines = [];
+  let cur = "";
+  words.forEach(w => {
+    if((cur + " " + w).trim().length > maxChars){ lines.push(cur.trim()); cur = w; }
+    else{ cur = (cur + " " + w).trim(); }
+  });
+  if(cur) lines.push(cur.trim());
+  return lines.slice(0, 3);
+}
+function placeholderImage(title, tone){
+  const colors = tone === "food"
+    ? { a:"#C24A34", b:"#8f3625" }
+    : { a:"#1F8A82", b:"#124F4A" };
+  const lines = wrapSvgText(title, 18);
+  const startY = 95 - (lines.length - 1) * 12;
+  const textEls = lines.map((line, i) =>
+    `<text x="50%" y="${startY + i * 24}" text-anchor="middle" font-family="Georgia, serif" font-size="19" fill="#F6EEDD">${escapeXml(line)}</text>`
+  ).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${colors.a}"/>
+        <stop offset="100%" stop-color="${colors.b}"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="360" fill="url(#g)"/>
+    <circle cx="320" cy="130" r="34" fill="none" stroke="#F6EEDD" stroke-width="2" opacity="0.85"/>
+    <text x="50%" y="140" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#F6EEDD" opacity="0.9">भा</text>
+    ${textEls}
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+function cardSkeleton(id, label){
+  return `<div class="place-card" id="${id}">
+    <div class="img-wrap skeleton"></div>
+    <div class="card-body">
+      <h4>${label}</h4>
+      <p class="skeleton" style="height:14px;border-radius:4px;display:block;margin-bottom:6px;">&nbsp;</p>
+      <p class="skeleton" style="height:14px;border-radius:4px;display:block;width:70%;">&nbsp;</p>
+    </div>
+  </div>`;
+}
+
+async function fillCard(id, item, badgeLabel){
+  const data = await fetchWikiSummary(item.wikiTitle);
+  const el = document.getElementById(id);
+  if(!el) return;
+  const tone = badgeLabel ? "food" : "place";
+  const fallbackSrc = placeholderImage(item.title, tone);
+  const imgSrc = data.image || fallbackSrc;
+  const imgHtml = `<img src="${imgSrc}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSrc}';"/>`;
+  el.innerHTML = `
+    <div class="img-wrap">
+      ${badgeLabel ? `<span class="food-badge">${badgeLabel}</span>` : ""}
+      ${imgHtml}
+    </div>
+    <div class="card-body">
+      <h4>${item.title}</h4>
+      <p>${truncate(data.extract, 220)}</p>
+      <a class="wiki-link" href="${data.pageUrl}" target="_blank" rel="noopener">Read more on Wikipedia ↗</a>
+    </div>`;
+}
+
+// ---- State-level overview: image + description of the state itself ----
+async function renderStateOverview(state){
+  content.innerHTML = `
+    <div class="state-overview" id="stateOverview">
+      <div class="ov-img-wrap skeleton"></div>
+      <div class="ov-body">
+        <h3>${state.name}</h3>
+        <p class="skeleton" style="height:14px;border-radius:4px;display:block;margin-bottom:6px;">&nbsp;</p>
+        <p class="skeleton" style="height:14px;border-radius:4px;display:block;width:70%;">&nbsp;</p>
+      </div>
+    </div>
+    <div class="empty-hint">Now pick a city in ${state.name} to see its top sights and signature dish.</div>
+  `;
+  const data = await fetchWikiSummary(state.name);
+  const wrap = document.getElementById('stateOverview');
+  if(!wrap) return;
+  const imgEl = wrap.querySelector('.ov-img-wrap');
+  imgEl.classList.remove('skeleton');
+  const fallbackSrc = placeholderImage(state.name, "place");
+  const imgSrc = data.image || fallbackSrc;
+  imgEl.innerHTML = `<img src="${imgSrc}" alt="${state.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSrc}';"/>`;
+  const bodyEl = wrap.querySelector('.ov-body');
+  bodyEl.innerHTML = `
+    <h3>${state.name}</h3>
+    <p>${truncate(data.extract, 340)}</p>
+    <a href="${data.pageUrl}" target="_blank" rel="noopener">Read more on Wikipedia ↗</a>
+  `;
+}
+
+function renderCity(state, city){
+  const foodId = "food-0";
+  content.innerHTML = `
+    <div class="state-heading">
+      <h2>${city.name}</h2>
+      <span class="region-tag">${REGIONS[state.region]}</span>
+      <span class="city-line">${state.name}</span>
+    </div>
+
+    <h3 class="section-title"><span class="stamp-dot"></span>Tourist places</h3>
+    <div class="card-grid">
+      ${city.places.map((p,i)=>cardSkeleton(`place-${i}`, p.title)).join("")}
+    </div>
+
+    <h3 class="section-title food"><span class="stamp-dot"></span>Famous food</h3>
+    <div class="card-grid">
+      ${cardSkeleton(foodId, city.food.title)}
+    </div>
+  `;
+  city.places.forEach((p,i)=> fillCard(`place-${i}`, p, null));
+  fillCard(foodId, city.food, "Local dish");
+}
+</script>
+</body>
+</html>
